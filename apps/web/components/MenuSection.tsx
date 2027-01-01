@@ -183,7 +183,7 @@ export function MenuSection({ menu, loading, error, onRetry, cart, onAdd, onInc,
                     <DishImage src={item.imageUrl} alt={item.name} className="menu-card__img" />
                     <div className="menu-card__tags">
                       {item.badge && <span className="menu-card__badge">{t(item.badge)}</span>}
-                      {!item.isAvailable && <span className="menu-card__soldout">{t('Sold out')}</span>}
+                      {(!item.isAvailable || item.stock <= 0) && <span className="menu-card__soldout">{t('Sold out')}</span>}
                     </div>
                   </div>
 
@@ -197,8 +197,9 @@ export function MenuSection({ menu, loading, error, onRetry, cart, onAdd, onInc,
                     <div className="menu-card__foot">
                       <span className="menu-card__time">
                         <Clock size={14} aria-hidden="true" /> {t('{minutes} min', { minutes: item.prepMinutes })}
+                        {' · '}{t('{count} left', { count: item.stock })}
                       </span>
-                      {item.isAvailable ? (
+                      {item.isAvailable && item.stock > 0 ? (
                         quantity > 0 ? (
                           <div className="stepper" aria-label={t('Quantity for {name}', { name: item.name })}>
                             <button
@@ -212,6 +213,7 @@ export function MenuSection({ menu, loading, error, onRetry, cart, onAdd, onInc,
                             <button
                               type="button"
                               onClick={() => onInc(item)}
+                              disabled={quantity >= item.stock}
                               aria-label={t('Add one more {name}', { name: item.name })}
                             >
                               <Plus size={16} aria-hidden="true" />

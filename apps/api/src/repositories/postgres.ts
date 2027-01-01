@@ -1,3 +1,4 @@
+import { ApiError } from '../lib/errors';
 import { Pool, type PoolClient } from 'pg';
 import { DuplicateOrderCodeError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
@@ -52,6 +53,7 @@ function mapMenuItem(row: Row): MenuItem {
     badge: row.badge ?? null,
     prepMinutes: row.prep_minutes,
     isAvailable: row.is_available,
+    stock: Number(row.stock),
     isFeatured: row.is_featured,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
@@ -208,6 +210,7 @@ export class PostgresRepository implements Repository {
       ['badge', 'badge'],
       ['prepMinutes', 'prep_minutes'],
       ['isAvailable', 'is_available'],
+      ['stock', 'stock'],
       ['isFeatured', 'is_featured'],
     ];
     const sets: string[] = [];
@@ -245,6 +248,18 @@ export class PostgresRepository implements Repository {
     const client = await this.pool.connect();
     try {
       await client.query('begin');
+      // Reduce stock inside the same transaction so two buyers cannot take the last portion.
+      const wanted = new Map<string, number>();
+      for (const item of record.items) {
+        const id = String(item.menuItemId);
+        wanted.set(id, (wanted.get(id) ?? 0) + item.quantity);
+      }
+      for (const [id, quantity] of [...wanted].sort()) {
+        const taken = await client.query('update menu_items set stock = stock - $2 where id = $1 and stock >= $2', [id, quantity]);
+        if (taken.rowCount === 0) {
+          throw new ApiError(409, 'Not enough stock. Please refresh the menu.', 'menu_item_sold_out');
+        }
+      }
       const orderResult = await client.query(
         `insert into orders
            (id, order_code, customer_name, customer_email, order_type, note, status, subtotal, total,
@@ -378,6 +393,15 @@ export class PostgresRepository implements Repository {
         return null;
       }
       const row = updated.rows[0];
+      if (args.to === 'cancelled') {
+        await client.query(
+          `update menu_items m set stock = m.stock + x.quantity
+             from (select menu_item_id, sum(quantity)::int as quantity from order_items
+                    where order_id = $1 group by menu_item_id) x
+            where m.id = x.menu_item_id`,
+          [row.id]
+        );
+      }
       await client.query(
         `insert into order_events (order_id, from_status, to_status, actor, note, created_at)
          values ($1,$2,$3,$4,$5,$6)`,

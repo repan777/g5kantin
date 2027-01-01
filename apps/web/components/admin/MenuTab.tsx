@@ -467,6 +467,27 @@ export function MenuTab({ isAdmin, token, notify, onUnauthorized }: MenuTabProps
                         <span className="menu-row__label">{t('Prep time')}</span>
                         <strong>{t('{minutes} min', { minutes: item.prepMinutes })}</strong>
                       </div>
+                      <div className="menu-row__cell">
+                        <span className="menu-row__label">{t('Stock')}</span>
+                        <input
+                          key={item.stock}
+                          type="number"
+                          min={0}
+                          defaultValue={item.stock}
+                          aria-label={t('Stock')}
+                          style={{ width: 72 }}
+                          onBlur={async (event) => {
+                            const stock = Number(event.target.value);
+                            if (!Number.isInteger(stock) || stock < 0 || event.target.value === '' || stock === item.stock) return;
+                            try {
+                              await updateMenuItem(token, item.id, { stock });
+                              setMenu((current) => (current ? { ...current, items: current.items.map((e) => (e.id === item.id ? { ...e, stock } : e)) } : current));
+                            } catch {
+                              window.alert(t('Could not save the stock.'));
+                            }
+                          }}
+                        />
+                      </div>
                       <div className="menu-row__cell menu-row__cell--switch">
                         <span className="menu-row__label">{t('Available')}</span>
                         <button

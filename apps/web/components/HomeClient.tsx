@@ -116,7 +116,7 @@ export function HomeClient() {
     const next: Record<string, number> = {};
     for (const [id, qty] of Object.entries(cart)) {
       const item = byId.get(id);
-      if (!item || !item.isAvailable) {
+      if (!item || !item.isAvailable || item.stock <= 0) {
         removed.push(item ? item.name : t('An item'));
         changed = true;
       } else {

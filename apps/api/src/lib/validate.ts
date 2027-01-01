@@ -90,6 +90,7 @@ export const updateMenuItemSchema = z
     badge: z.string().trim().max(20, 'Badge is too long.').nullable().optional(),
     prepMinutes: z.number().int().min(1).max(60).optional(),
     isAvailable: z.boolean().optional(),
+    stock: z.number().int().min(0, 'Stock cannot be negative.').max(10000).optional(),
     isFeatured: z.boolean().optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'No changes were provided.' });

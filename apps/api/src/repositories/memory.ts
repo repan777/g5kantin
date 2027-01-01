@@ -63,7 +63,7 @@ export class MemoryRepository implements Repository {
   }
 
   async createMenuItem(input: NewMenuItemRecord): Promise<MenuItem> {
-    const item: MenuItem = { ...input };
+    const item: MenuItem = { stock: 20, ...input };
     this.items.set(item.id, item);
     return clone(item);
   }
@@ -94,6 +94,10 @@ export class MemoryRepository implements Repository {
   async createOrder(record: CreateOrderRecord): Promise<OrderWithDetails> {
     for (const existing of this.orders.values()) {
       if (existing.orderCode === record.orderCode) throw new DuplicateOrderCodeError(record.orderCode);
+    }
+    for (const item of record.items) {
+      const menu = await this.getMenuItem(String(item.menuItemId));
+      if (menu) await this.updateMenuItem(menu.id, { stock: menu.stock - item.quantity, updatedAt: record.now });
     }
     const order: Order = {
       id: record.id,
@@ -178,6 +182,12 @@ export class MemoryRepository implements Repository {
     const order = [...this.orders.values()].find((candidate) => candidate.orderCode === args.code);
     if (!order || order.status !== args.from) return null;
     order.status = args.to;
+    if (args.to === 'cancelled') {
+      for (const item of this.itemsByOrder.get(order.id) ?? []) {
+        const menu = await this.getMenuItem(String(item.menuItemId));
+        if (menu) await this.updateMenuItem(menu.id, { stock: menu.stock + item.quantity, updatedAt: args.now });
+      }
+    }
     order.updatedAt = args.now;
     if (args.to === 'preparing') order.preparingAt = args.now;
     if (args.to === 'ready') order.readyAt = args.now;

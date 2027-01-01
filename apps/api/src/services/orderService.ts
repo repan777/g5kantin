@@ -94,6 +94,10 @@ export class OrderService {
       if (!menu.isAvailable) {
         throw new ApiError(409, `${menu.name} is sold out right now. Please remove it from your order.`, 'menu_item_sold_out');
       }
+      const wanted = input.items.filter((i) => i.menuItemId === menu.id).reduce((n, i) => n + i.quantity, 0);
+      if (wanted > menu.stock) {
+        throw new ApiError(409, `${menu.name}: only ${menu.stock} left.`, 'menu_item_sold_out');
+      }
       return {
         id: randomUUID(),
         menuItemId: menu.id,

@@ -435,7 +435,7 @@ export function createApp(deps: AppDeps): express.Express {
       if (!UUID_REGEX.test(id)) throw new ApiError(400, 'Invalid menu item id.', 'validation_error');
       const input = parseWithSchema(updateMenuItemSchema, req.body);
       // Kitchen staff may only mark dishes sold out or available again.
-      if (res.locals.user.role !== 'admin' && Object.keys(input).some((key) => key !== 'isAvailable')) {
+      if (res.locals.user.role !== 'admin' && Object.keys(input).some((key) => key !== 'isAvailable' && key !== 'stock')) {
         throw new ApiError(403, 'Only an admin can edit menu details.', 'forbidden');
       }
       const item = await service.updateMenuItem(id, input);

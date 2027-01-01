@@ -2,6 +2,9 @@
 // Keys are the English source strings used in components (`t('Key')`).
 // Missing keys fall back to English automatically, so this file can grow safely.
 export const ID_MESSAGES: Record<string, string> = {
+  '{count} left': 'Sisa {count}',
+  'Stock': 'Stok',
+  'Could not save the stock.': 'Stok gagal disimpan.',
   Administrator: 'Admin',
   // ------------------------------------------------------------ shared / nav
   'Skip to menu': 'Langsung ke menu',

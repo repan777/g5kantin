@@ -23,6 +23,7 @@ export interface MenuItem {
   badge: string | null;
   prepMinutes: number;
   isAvailable: boolean;
+  stock: number;
   isFeatured: boolean;
   createdAt: string;
   updatedAt: string;

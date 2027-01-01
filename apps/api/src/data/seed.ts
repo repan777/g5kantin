@@ -55,6 +55,7 @@ export const SEED_MENU_ITEMS: MenuItem[] = RAW.map(
     badge,
     prepMinutes,
     isAvailable,
+    stock: 100,
     isFeatured,
     createdAt: T,
     updatedAt: T,

@@ -48,6 +48,7 @@ export interface MenuItemPatch {
   badge?: string | null;
   prepMinutes?: number;
   isAvailable?: boolean;
+  stock?: number;
   isFeatured?: boolean;
   updatedAt: string;
 }

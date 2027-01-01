@@ -41,6 +41,7 @@ export interface MenuItem {
   badge: string | null;
   prepMinutes: number;
   isAvailable: boolean;
+  stock: number;
   isFeatured: boolean;
   createdAt: string;
   updatedAt: string;
@@ -168,6 +169,7 @@ export interface CreateMenuItemPayload {
   imageUrl: string;
   badge: string | null;
   prepMinutes: number;
+  stock?: number;
   isAvailable: boolean;
   isFeatured: boolean;
 }
